@@ -1,0 +1,6 @@
+format: jb-book
+root: intro
+parts:
+  - caption: "Parte 1. Primer semestre (SPAN 001)"
+    chapters:
+      - file: parte1/ch01-bienvenidos

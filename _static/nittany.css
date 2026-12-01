@@ -1,0 +1,99 @@
+/* Nittany Español: shared styles */
+
+:root {
+  --ne-subject: #1e407c;   /* Beaver Blue */
+  --ne-verb: #9a3412;
+  --ne-agree: #6b21a8;
+  --ne-question: #0f766e;
+  --ne-ok: #166534;
+  --ne-ok-bg: #ecfdf3;
+  --ne-part: #854d0e;
+  --ne-part-bg: #fef9c3;
+  --ne-bad: #991b1b;
+  --ne-bad-bg: #fef2f2;
+  --ne-border: #c9d2e3;
+  --ne-panel: #f5f7fb;
+}
+
+html[data-theme="dark"] {
+  --ne-subject: #9dbbff;
+  --ne-verb: #fdba74;
+  --ne-agree: #d8b4fe;
+  --ne-question: #5eead4;
+  --ne-ok: #86efac;
+  --ne-ok-bg: #052e16;
+  --ne-part: #fde68a;
+  --ne-part-bg: #3a2e05;
+  --ne-bad: #fca5a5;
+  --ne-bad-bg: #3b0a0a;
+  --ne-border: #3b4659;
+  --ne-panel: #1b2230;
+}
+
+/* Color code. Each color has a second, non-color cue. */
+.c-s { color: var(--ne-subject); text-decoration: underline dotted; text-underline-offset: 3px; }
+.c-v { color: var(--ne-verb); font-weight: 700; }
+.c-e { color: var(--ne-agree); text-decoration: underline solid; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.c-q { color: var(--ne-question); font-style: italic; font-weight: 600; }
+
+.ne-key { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; padding: .6rem .9rem; margin: 1rem 0;
+  border: 1px solid var(--ne-border); border-radius: 6px; background: var(--ne-panel); font-size: .95rem; }
+
+/* Hook texts */
+.hook { border-left: 4px solid var(--ne-subject); background: var(--ne-panel); padding: .75rem 1rem; margin: 1rem 0; border-radius: 0 6px 6px 0; }
+.hook p:last-child { margin-bottom: 0; }
+
+/* Tables: never float, scroll on small screens */
+table.table { width: auto; max-width: 100%; }
+.table-wrapper, .pst-scrollable-table-container { overflow-x: auto; }
+table caption { caption-side: top; text-align: left; font-weight: 600; padding-bottom: .35rem; }
+
+/* Self-checks */
+.sc { border: 1px solid var(--ne-border); border-radius: 8px; padding: .9rem 1rem; margin: 1rem 0 1.5rem; }
+.sc-title { font-weight: 700; margin: 0 0 .25rem; }
+.sc-directions { margin: 0 0 .75rem; }
+.sc ol { margin-bottom: .5rem; }
+.sc li { margin-bottom: .6rem; line-height: 1.9; }
+.sc-q { margin-bottom: 1rem; }
+.sc-q:last-child { margin-bottom: 0; }
+.sc-prompt { margin: 0 0 .4rem; }
+.sc-opts { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.sc button { font: inherit; border: 1px solid var(--ne-border); background: var(--pst-color-background, #fff);
+  color: inherit; border-radius: 6px; padding: .35rem .8rem; cursor: pointer; min-height: 44px; }
+.sc button:hover:not(:disabled) { border-color: var(--ne-subject); }
+.sc button:focus-visible, .sc input:focus-visible, .sc select:focus-visible, .sc textarea:focus-visible {
+  outline: 3px solid var(--ne-subject); outline-offset: 2px; }
+.sc button:disabled { cursor: default; opacity: 1; }
+.sc .sc-opt.is-correct { border: 2px solid var(--ne-ok); background: var(--ne-ok-bg); }
+.sc .sc-opt.is-correct::before { content: "✓ "; }
+.sc .sc-opt.is-wrong { border: 2px dashed var(--ne-bad); background: var(--ne-bad-bg); }
+.sc .sc-opt.is-wrong::before { content: "✗ "; }
+.sc-poll .sc-opt[aria-pressed="true"] { border: 2px solid var(--ne-subject); }
+
+.sc input[type="text"], .sc select, .sc textarea { font: inherit; padding: .15rem .4rem; border: 1px solid #6b7280;
+  border-radius: 4px; background: var(--pst-color-background, #fff); color: inherit; width: 9rem; max-width: 100%; }
+.sc select { width: auto; }
+.sc textarea { width: 100%; min-height: 4.5rem; }
+.sc input.is-correct, .sc select.is-correct { border: 2px solid var(--ne-ok); }
+.sc input.is-accent, .sc select.is-accent { border: 2px dotted var(--ne-part); }
+.sc input.is-wrong, .sc select.is-wrong { border: 2px dashed var(--ne-bad); }
+
+.sc-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.sc-check { font-weight: 700; }
+.sc-fb { display: block; font-size: .93rem; line-height: 1.45; margin-top: .2rem; }
+.sc-fb:empty { display: none; }
+.sc-fb-correct { color: var(--ne-ok); }
+.sc-fb-accent { color: var(--ne-part); }
+.sc-fb-wrong, .sc-fb-empty { color: var(--ne-bad); }
+.sc-score { font-weight: 600; margin: .6rem 0 0; }
+.sc-score:empty { display: none; }
+
+/* Can-do list */
+.cando { list-style: none; padding-left: 0; }
+.cando li { margin: .4rem 0; }
+.cando input { margin-right: .5rem; transform: scale(1.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
