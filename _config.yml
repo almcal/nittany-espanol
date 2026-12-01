@@ -24,7 +24,11 @@ parse:
     - strikethrough
 
 sphinx:
+  local_extensions:
+    strip_thebe: _ext
   config:
     html_show_copyright: true
     html_last_updated_fmt: "%B %d, %Y"
     suppress_warnings: ["myst.strikethrough"]
+    html_context:
+      default_mode: auto

@@ -163,9 +163,20 @@
     checkFill(field.closest(".sc"));
   });
 
+  function landmarks() {
+    // Theme fix: the sidebar's book title sits outside any landmark.
+    var side = document.querySelector(".bd-sidebar-primary");
+    if (side && !side.hasAttribute("role")) {
+      side.setAttribute("role", "complementary");
+      side.setAttribute("aria-label", "Book navigation");
+    }
+  }
+
+  function init() { tagSpanish(); landmarks(); }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", function () { tagSpanish(); });
+    document.addEventListener("DOMContentLoaded", init);
   } else {
-    tagSpanish();
+    init();
   }
 })();
