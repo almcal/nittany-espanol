@@ -422,3 +422,85 @@ html[data-theme="dark"] .ne-sum-head { background: #04342c; color: #9fe1cb; }
 html[data-theme="dark"] .ne-bye .reg.neutral { color: #c3c9d2; }
 html[data-theme="dark"] .ne-bye .reg.informal { color: #fde68a; background: #3a2e05; }
 .ne-bye-note { margin: .7rem 0 0; font-size: .95rem; }
+
+/* ===== Campus map ===== */
+.ne-campus svg { width: 100%; max-width: 640px; height: auto; display: block; }
+.cm-lawn { fill: #e6f2df; } .cm-road { fill: #d4d8de; } .cm-bldg { fill: #fff; stroke: #9aa5b5; stroke-width: 1.5; }
+.cm-route { fill: none; stroke: #6b21a8; stroke-width: 2; stroke-dasharray: 5 6; opacity: .55; }
+.cm-lbl { font-size: 14px; font-weight: 700; fill: #1f2937; } .cm-roadlbl { font-size: 13px; fill: #374151; }
+.cm-badge { fill: #6b21a8; } .cm-num { font-size: 12px; font-weight: 700; fill: #fff; }
+.ne-campus a:hover .cm-badge, .ne-campus a:focus .cm-badge { fill: #1e407c; }
+.ne-campus a:focus { outline: none; } .ne-campus a:focus .cm-badge { stroke: #1e407c; stroke-width: 6; stroke-opacity: .35; }
+html[data-theme="dark"] .cm-lawn { fill: #17261b; } html[data-theme="dark"] .cm-road { fill: #3a4150; }
+html[data-theme="dark"] .cm-bldg { fill: #1f2937; stroke: #4b5563; } html[data-theme="dark"] .cm-lbl { fill: #e5e7eb; } html[data-theme="dark"] .cm-roadlbl { fill: #d1d5db; }
+html[data-theme="dark"] .cm-route { stroke: #c4b5fd; } html[data-theme="dark"] .cm-badge { fill: #7c3aed; }
+
+/* ===== tú/usted circles ===== */
+.ne-circle svg { width: 100%; max-width: 440px; height: auto; display: block; }
+.ne-circle .r-out { fill: #f3e8ff; stroke: #6b21a8; stroke-width: 2; } .ne-circle .r-in { fill: #e6eefb; stroke: #1e407c; stroke-width: 2; } .ne-circle .r-me { fill: #fff; stroke: #1e407c; stroke-width: 2; }
+.ne-circle text { fill: #1f2937; } .ne-circle .big { font-size: 19px; font-weight: 700; } .ne-circle .sm { font-size: 14px; } .ne-circle .nm { font-size: 16px; font-weight: 600; }
+.ne-circle .lbl-u { font-size: 22px; font-weight: 800; fill: #6b21a8; } .ne-circle .lbl-t { font-size: 22px; font-weight: 800; fill: #1e407c; }
+html[data-theme="dark"] .ne-circle .r-out { fill: #2a1a40; stroke: #c4b5fd; } html[data-theme="dark"] .ne-circle .r-in { fill: #18233a; stroke: #9dbbff; } html[data-theme="dark"] .ne-circle .r-me { fill: #111827; stroke: #9dbbff; }
+html[data-theme="dark"] .ne-circle text { fill: #e5e7eb; } html[data-theme="dark"] .ne-circle .lbl-u { fill: #d8b4fe; } html[data-theme="dark"] .ne-circle .lbl-t { fill: #9dbbff; }
+
+/* ===== Pennsylvania map ===== */
+.ne-pa svg { width: 100%; max-width: 720px; height: auto; display: block; }
+.ne-pa .pa { fill: #eef3fb; stroke: #1e407c; stroke-width: 2; stroke-linejoin: round; }
+.ne-pa .pin { fill: #9a3412; } .ne-pa .pin-psu { fill: #1e407c; stroke: #fff; stroke-width: 2; }
+.ne-pa .cn { font-size: 14px; fill: #1f2937; } .ne-pa .arr { fill: none; stroke: #6b7280; stroke-width: 2; stroke-linecap: round; }
+html[data-theme="dark"] .ne-pa .pa { fill: #18233a; stroke: #9dbbff; } html[data-theme="dark"] .ne-pa .cn { fill: #e5e7eb; } html[data-theme="dark"] .ne-pa .pin { fill: #fdba74; } html[data-theme="dark"] .ne-pa .pin-psu { fill: #9dbbff; stroke: #111827; }
+.ne-pa-list { list-style: none; padding: 0; margin: .6rem 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .2rem 1rem; }
+.ne-pa-list li { margin: 0; }
+@media (max-width: 600px) { .ne-pa .cn { font-size: 26px; } .ne-pa .who { display: none; } }
+
+/* ===== Gender sort ===== */
+.ne-sort { border: 1px solid var(--ne-border); border-radius: 8px; padding: .9rem 1rem; margin: 1rem 0 1.5rem; }
+.sort-pool { list-style: none; padding: 0; margin: 0 0 .8rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.sort-pool li { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--ne-border); border-radius: 12px; padding: .3rem .4rem .3rem .75rem; margin: 0; background: var(--ne-panel); }
+.sort-pool li.is-wrong { border: 2px dashed var(--ne-bad); }
+.sort-pool .w { font-weight: 700; font-size: 1.05rem; }
+.sort-pool button, .ne-sort .sort-reset { font: inherit; min-height: 44px; min-width: 44px; border: 1px solid var(--ne-border); border-radius: 8px; background: var(--pst-color-background,#fff); color: inherit; cursor: pointer; }
+.sort-pool button:focus-visible, .ne-sort .sort-reset:focus-visible { outline: 3px solid var(--ne-subject); outline-offset: 2px; }
+.sort-bins { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.bin { border: 2px solid var(--ne-subject); border-radius: 12px; padding: .5rem .7rem; min-height: 5rem; }
+.bin:last-child { border-color: var(--ne-agree); }
+.bin-h { margin: 0 0 .3rem; font-size: 1.4rem; font-weight: 800; color: var(--ne-subject); } .bin:last-child .bin-h { color: var(--ne-agree); }
+.bin ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+.bin li { margin: 0; background: var(--ne-panel); border-radius: 999px; padding: .1rem .6rem; font-size: .95rem; }
+.sort-fb { margin: .7rem 0 .2rem; font-weight: 600; } .sort-fb.ok { color: var(--ne-ok); } .sort-fb.bad { color: var(--ne-bad); }
+.sort-fb:empty, .sort-score:empty { display: none; }
+.sort-score { margin: 0 0 .5rem; }
+
+/* ===== Number builder ===== */
+.ne-numtool { border: 2px solid var(--ne-question); border-radius: 14px; padding: .9rem 1rem 1rem; margin: 1rem 0 1.5rem; }
+.ne-numtool label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.ne-numtool input { font: inherit; font-size: 1.3rem; padding: .3rem .6rem; width: 12rem; max-width: 100%; border: 1px solid #6b7280; border-radius: 8px; background: var(--pst-color-background,#fff); color: inherit; }
+.ne-numtool input:focus-visible { outline: 3px solid var(--ne-subject); outline-offset: 2px; }
+.nt-err { color: var(--ne-bad); font-weight: 600; margin: .3rem 0; } .nt-err:empty { display: none; }
+.nt-words { font-size: 1.25rem; font-weight: 700; margin: .6rem 0; }
+.nt-blocks { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .6rem; }
+.nt-blocks .blk { border-radius: 8px; padding: .3rem .6rem; border: 2px solid; font-weight: 600; }
+.nt-blocks .blk small { display: block; font-size: .7rem; font-weight: 700; opacity: .85; }
+.nt-blocks .k-mil { border-color: var(--ne-subject); } .nt-blocks .k-cien { border-color: var(--ne-verb); } .nt-blocks .k-diez { border-color: var(--ne-agree); } .nt-blocks .k-mill { border-color: var(--ne-question); }
+.nt-blocks .eq { font-weight: 700; color: var(--ne-subject); }
+.nt-notes { margin: 0 0 .5rem; padding-left: 1.2rem; } .nt-notes:empty { display: none; }
+.nt-fem { font-size: .92rem; color: var(--ne-muted); margin: 0; }
+
+/* ===== Exam anatomy ===== */
+.ne-anat { max-width: 44rem; }
+.ex-screen { border: 1px solid #9aa5b5; border-radius: 10px; overflow: hidden; margin: .8rem 0 .4rem; background: var(--pst-color-background,#fff); }
+.ex-bar { display: flex; justify-content: space-between; gap: 1rem; background: #374151; color: #fff; font-size: .85rem; font-weight: 600; padding: .35rem .8rem; }
+.ex-body { padding: .7rem .9rem; } .ex-body p { margin: 0 0 .5rem; } .ex-body p:last-child { margin: 0; }
+.ex-bank { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.ex-bank > span:not(.mk) { border: 1px solid #9aa5b5; border-radius: 6px; padding: .1rem .55rem; background: var(--ne-panel); }
+.ex-blank, .ex-type { display: inline-block; min-width: 4.5rem; border-bottom: 2px solid #374151; text-align: center; font-weight: 700; color: var(--ne-subject); }
+.ex-part { color: var(--ne-part); border-bottom-style: dotted; }
+.ex-small { font-size: .85rem; color: var(--ne-muted); }
+.mk { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #6b21a8; color: #fff; font-size: .8rem; font-weight: 700; vertical-align: .1rem; margin-right: .25rem; }
+.ex-notes { margin: .3rem 0 .8rem; padding-left: 1.6rem; }
+.ex-notes li { margin: .3rem 0; }
+.ex-notes li::marker { font-weight: 700; color: #6b21a8; }
+html[data-theme="dark"] .ex-bar { background: #111827; } html[data-theme="dark"] .ex-blank, html[data-theme="dark"] .ex-type { border-bottom-color: #9ca3af; }
+.ne-anat .ex-notes { list-style: none; padding-left: 0; }
+.ne-anat .ex-notes li { padding-left: 2rem; text-indent: -2rem; }
+.ne-anat .ex-notes li .mk { text-indent: 0; }

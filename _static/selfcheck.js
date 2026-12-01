@@ -180,3 +180,103 @@
     init();
   }
 })();
+
+/* ===== Number builder and gender sort ===== */
+(function () {
+  "use strict";
+  var U = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"];
+  var T = ["","","","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+  var H = ["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+
+  function below100(n, apoc) {
+    var w = n < 30 ? U[n] : T[Math.floor(n / 10)] + (n % 10 ? " y " + U[n % 10] : "");
+    if (apoc) w = w.replace(/veintiuno$/, "veintiún").replace(/(^| )uno$/, "$1un");
+    return w;
+  }
+  function hundreds(n) { return n === 100 ? "cien" : H[Math.floor(n / 100)]; }
+  function below1000(n, apoc) {
+    if (n === 100) return "cien";
+    var parts = [];
+    if (n >= 100) parts.push(H[Math.floor(n / 100)]);
+    if (n % 100) parts.push(below100(n % 100, apoc));
+    return parts.join(" ");
+  }
+  function blocks(n) {
+    if (n === 0) return [{ k: "k-diez", l: "ones", w: "cero" }];
+    var out = [], m = Math.floor(n / 1e6), th = Math.floor((n % 1e6) / 1000), r = n % 1000;
+    if (m) out.push({ k: "k-mill", l: "millions", w: m === 1 ? "un millón" : below1000(m, true) + " millones" });
+    if (th) out.push({ k: "k-mil", l: "thousands", w: th === 1 ? "mil" : below1000(th, true) + " mil" });
+    if (r >= 100) out.push({ k: "k-cien", l: "hundreds", w: r === 100 ? "cien" : H[Math.floor(r / 100)] });
+    if (r % 100) out.push({ k: "k-diez", l: "tens and ones", w: below100(r % 100, false) });
+    return out;
+  }
+  function notes(n, text) {
+    var list = [], m;
+    if ((m = text.match(/quinientos|setecientos|novecientos/g))) list.push("Irregular hundreds: " + m.join(", ") + ".");
+    if ((m = text.match(/dieciséis|veintidós|veintitrés|veintiséis|veintiún|millón/g))) list.push("Written accent: " + m.join(", ") + ".");
+    if (/veintiún mil|(^| )un mil/.test(text)) list.push("Uno shortens to un before mil.");
+    if (/millones/.test(text)) list.push("Millones is plural and has no accent.");
+    if (n % 1000 === 100) list.push("Cien is exactly 100.");
+    else if (/ciento/.test(text)) list.push("Ciento is used for 101 to 199.");
+    if (/ y /.test(text)) list.push("Y joins tens and ones only, never hundreds and tens.");
+    if (n >= 1000 && Math.floor((n % 1e6) / 1000) === 1) list.push("Mil never takes un: 1.000 is mil.");
+    return list;
+  }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function runTool(tool) {
+    var inp = tool.querySelector("input"), err = tool.querySelector(".nt-err"), words = tool.querySelector(".nt-words"),
+        bl = tool.querySelector(".nt-blocks"), nt = tool.querySelector(".nt-notes");
+    var raw = inp.value.replace(/[\s.,]/g, "");
+    if (raw === "") { err.textContent = "Enter a number first."; words.textContent = ""; bl.innerHTML = ""; nt.innerHTML = ""; return; }
+    if (!/^\d+$/.test(raw) || Number(raw) > 2000000) { err.textContent = "Use digits only, from 0 to 2,000,000."; words.textContent = ""; bl.innerHTML = ""; nt.innerHTML = ""; return; }
+    err.textContent = "";
+    var n = Number(raw), b = blocks(n), text = b.map(function (x) { return x.w; }).join(" ");
+    words.textContent = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + " = " + text;
+    bl.innerHTML = b.map(function (x) { return '<span class="blk ' + x.k + '"><small>' + x.l + "</small>" + esc(x.w) + "</span>"; }).join('<span class="eq">+</span>');
+    nt.innerHTML = notes(n, text).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+  }
+
+  function sortPick(btn) {
+    var li = btn.closest("li"), box = btn.closest("[data-sort]"), fb = box.querySelector(".sort-fb");
+    var pick = btn.getAttribute("data-pick"), g = li.getAttribute("data-g"), w = li.querySelector(".w").textContent, why = li.getAttribute("data-why");
+    if (pick === g) {
+      var next = li.nextElementSibling;
+      var done = document.createElement("li");
+      done.setAttribute("lang", "es"); done.textContent = g + " " + w;
+      box.querySelector(".bin-" + g).appendChild(done);
+      li.remove();
+      fb.textContent = "✓ " + g + " " + w + ". " + why; fb.className = "sort-fb ok";
+      var focusBtn = (next || box.querySelector(".sort-pool li")) ? (next || box.querySelector(".sort-pool li")).querySelector("button") : box.querySelector(".sort-reset");
+      if (focusBtn) focusBtn.focus();
+    } else {
+      li.classList.add("is-wrong");
+      fb.textContent = "✗ Not " + pick + " " + w + ". " + why; fb.className = "sort-fb bad";
+    }
+    var left = box.querySelectorAll(".sort-pool li").length, total = Number(box.getAttribute("data-total"));
+    box.querySelector(".sort-score").textContent = (total - left) + " of " + total + " sorted" + (left === 0 ? ". ¡Excelente!" : ".");
+  }
+
+  function init() {
+    document.querySelectorAll("[data-numtool]").forEach(function (tool) {
+      var inp = tool.querySelector("input");
+      inp.addEventListener("input", function () { runTool(tool); });
+      runTool(tool);
+    });
+    document.querySelectorAll("[data-sort]").forEach(function (box) {
+      box._initial = box.querySelector(".sort-pool").innerHTML;
+      box.setAttribute("data-total", box.querySelectorAll(".sort-pool li").length);
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.hasAttribute("data-pick")) sortPick(b);
+        else if (b.classList.contains("sort-reset")) {
+          box.querySelector(".sort-pool").innerHTML = box._initial;
+          box.querySelector(".bin-el").innerHTML = ""; box.querySelector(".bin-la").innerHTML = "";
+          box.querySelector(".sort-fb").textContent = ""; box.querySelector(".sort-score").textContent = "";
+          var f = box.querySelector(".sort-pool button"); if (f) f.focus();
+        }
+      });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
