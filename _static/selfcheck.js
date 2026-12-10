@@ -349,6 +349,8 @@
     var s = [].slice.call(document.scripts).filter(function (x) { return /selfcheck\.js/.test(x.src); })[0];
     return s ? s.src.replace(/selfcheck\.js.*$/, "audio/") : "_static/audio/";
   })();
+  // Fallback: clips uploaded loose into _static (no audio/ch01 folders).
+  var flat = base.replace(/audio\/$/, "");
   var player = new Audio(), queue = [], current = null, seqBtn = null;
   player.preload = "none";
 
@@ -373,9 +375,18 @@
     if (current) { current.el.classList.remove("aud-now"); label(current.btn, false); }
     current = { el: el, btn: btn };
     el.classList.add("aud-now"); label(btn, true);
-    player.src = base + el.getAttribute("data-audio") + ".mp3";
+    var id = el.getAttribute("data-audio"), triedFlat = false;
+    player.src = base + id + ".mp3";
     player.onended = function () { el.classList.remove("aud-now"); label(btn, false); current = null; if (onend) onend(); };
-    player.onerror = function () { el.classList.remove("aud-now"); label(btn, false); missing(btn); if (seqBtn) stop(); };
+    player.onerror = function () {
+      if (!triedFlat) {
+        triedFlat = true;
+        player.src = flat + id.split("/").pop() + ".mp3";
+        var q = player.play(); if (q && q.catch) q.catch(function () {});
+        return;
+      }
+      el.classList.remove("aud-now"); label(btn, false); missing(btn); if (seqBtn) stop();
+    };
     var p = player.play(); if (p && p.catch) p.catch(function () {});
   }
   function makeBtn(cls, text, aria) {
