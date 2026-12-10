@@ -280,3 +280,159 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
+
+/* Accent keyboard for fill-in blocks: click to type á é í ó ú ñ ü ¿ ¡ */
+(function () {
+  var CHARS = ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"];
+  function build(block) {
+    if (block.querySelector(".sc-keys")) return;
+    var first = block.querySelector("input[data-answer]");
+    if (!first) return;
+    var bar = document.createElement("div");
+    bar.className = "sc-keys";
+    bar.setAttribute("role", "group");
+    bar.setAttribute("aria-label", "Accent keyboard: click a letter to type it in the last blank you used");
+    var lbl = document.createElement("span");
+    lbl.className = "sc-keys-lbl"; lbl.textContent = "Accents:";
+    bar.appendChild(lbl);
+    CHARS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "sc-key"; b.textContent = c; b.dataset.ch = c;
+      b.setAttribute("aria-label", "Type " + c); b.lang = "es";
+      bar.appendChild(b);
+    });
+    var sh = document.createElement("button");
+    sh.type = "button"; sh.className = "sc-key sc-shift"; sh.textContent = "⇧ ABC";
+    sh.setAttribute("aria-pressed", "false"); sh.setAttribute("aria-label", "Capital letters");
+    bar.appendChild(sh);
+    var list = first.closest("ol, ul, p, div");
+    var anchor = block.querySelector("ol, ul") || list;
+    anchor.parentNode.insertBefore(bar, anchor);
+    block._lastField = first;
+    block.addEventListener("focusin", function (e) {
+      if (e.target.matches && e.target.matches("input[data-answer]")) block._lastField = e.target;
+    });
+    bar.addEventListener("mousedown", function (e) { if (e.target.closest(".sc-key")) e.preventDefault(); });
+    bar.addEventListener("click", function (e) {
+      var k = e.target.closest(".sc-key"); if (!k) return;
+      if (k.classList.contains("sc-shift")) {
+        var on = k.getAttribute("aria-pressed") !== "true";
+        k.setAttribute("aria-pressed", on ? "true" : "false");
+        bar.querySelectorAll(".sc-key[data-ch]").forEach(function (b) {
+          b.textContent = on ? b.dataset.ch.toUpperCase() : b.dataset.ch;
+          b.setAttribute("aria-label", "Type " + b.textContent);
+        });
+        return;
+      }
+      var f = block._lastField; if (!f || f.disabled || f.readOnly) return;
+      var ch = k.textContent;
+      var s = f.selectionStart == null ? f.value.length : f.selectionStart;
+      var en = f.selectionEnd == null ? f.value.length : f.selectionEnd;
+      f.value = f.value.slice(0, s) + ch + f.value.slice(en);
+      f.focus();
+      try { f.setSelectionRange(s + ch.length, s + ch.length); } catch (err) {}
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+  }
+  function init() { document.querySelectorAll(".sc-fill").forEach(build); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
+
+/* Audio: play pre-generated ElevenLabs clips.
+ * Any element with data-audio="ch01/s1-01" maps to _static/audio/ch01/s1-01.mp3.
+ * Conversation lines get a small play button; a figure with two or more lines gets a
+ * "Play conversation" button. Number chips play on tap. Missing files fail quietly
+ * with a note, so pages work before the audio is generated. */
+(function () {
+  "use strict";
+  var base = (function () {
+    var s = [].slice.call(document.scripts).filter(function (x) { return /selfcheck\.js/.test(x.src); })[0];
+    return s ? s.src.replace(/selfcheck\.js.*$/, "audio/") : "_static/audio/";
+  })();
+  var player = new Audio(), queue = [], current = null, seqBtn = null;
+  player.preload = "none";
+
+  function label(btn, playing) {
+    btn.classList.toggle("is-playing", playing);
+    btn.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+  function stop() {
+    player.pause(); queue = [];
+    if (current) { current.el.classList.remove("aud-now"); label(current.btn, false); }
+    if (seqBtn) { seqBtn.textContent = "▶ Play conversation"; label(seqBtn, false); seqBtn = null; }
+    current = null;
+  }
+  function missing(btn) {
+    btn.classList.add("aud-missing");
+    btn.title = "Audio not available yet";
+    var fig = btn.closest(".sc, figure") || document.body, note = fig.querySelector(".aud-note");
+    if (!note) { note = document.createElement("p"); note.className = "aud-note"; note.setAttribute("aria-live", "polite"); fig.appendChild(note); }
+    note.textContent = "Audio for this part is not available yet.";
+  }
+  function play(el, btn, onend) {
+    if (current) { current.el.classList.remove("aud-now"); label(current.btn, false); }
+    current = { el: el, btn: btn };
+    el.classList.add("aud-now"); label(btn, true);
+    player.src = base + el.getAttribute("data-audio") + ".mp3";
+    player.onended = function () { el.classList.remove("aud-now"); label(btn, false); current = null; if (onend) onend(); };
+    player.onerror = function () { el.classList.remove("aud-now"); label(btn, false); missing(btn); if (seqBtn) stop(); };
+    var p = player.play(); if (p && p.catch) p.catch(function () {});
+  }
+  function makeBtn(cls, text, aria) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = cls; b.textContent = text;
+    b.setAttribute("aria-label", aria); b.setAttribute("aria-pressed", "false");
+    return b;
+  }
+  function speaker(li) {
+    var s = li.querySelector(".sr-only, .spk, .fr b");
+    return s ? s.textContent.replace(/:\s*$/, "").trim() : "line";
+  }
+  function init() {
+    // conversation lines
+    document.querySelectorAll("li[data-audio]:not([data-say])").forEach(function (li) {
+      var b = makeBtn("aud-line", "▶", "Play " + speaker(li));
+      var host = li.querySelector(".bub, .say, .mb") || li;
+      host.appendChild(b);
+      b.addEventListener("click", function () {
+        if (current && current.el === li) { stop(); return; }
+        stop(); play(li, b);
+      });
+    });
+    // play-all per figure
+    document.querySelectorAll("figure").forEach(function (fig) {
+      var lines = [].slice.call(fig.querySelectorAll("li[data-audio]:not([data-say])"));
+      if (lines.length < 2) return;
+      var b = makeBtn("aud-all", "▶ Play conversation", "Play the whole conversation");
+      var cap = fig.querySelector("figcaption");
+      var bar = document.createElement("div"); bar.className = "aud-bar"; bar.appendChild(b);
+      if (cap) cap.insertAdjacentElement("afterend", bar); else fig.insertBefore(bar, fig.firstChild);
+      b.addEventListener("click", function () {
+        if (seqBtn === b) { stop(); return; }
+        stop(); seqBtn = b; b.textContent = "■ Stop"; label(b, true);
+        queue = lines.slice();
+        (function next() {
+          if (!queue.length || seqBtn !== b) { if (seqBtn === b) stop(); return; }
+          var li = queue.shift();
+          play(li, li.querySelector(".aud-line") || b, next);
+        })();
+      });
+    });
+    // number chips: wrap the chip content in a real button
+    document.querySelectorAll("li[data-audio][data-say]").forEach(function (li) {
+      li.classList.add("aud-chip");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip-play";
+      b.setAttribute("aria-label", "Play " + li.getAttribute("data-say"));
+      while (li.firstChild) b.appendChild(li.firstChild);
+      li.appendChild(b);
+      b.addEventListener("click", function () { stop(); play(li, b); });
+    });
+    // listening items
+    document.querySelectorAll("button.aud-btn[data-audio]").forEach(function (b) {
+      b.textContent = "▶ Play";
+      b.addEventListener("click", function () { stop(); play(b, b); });
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+})();
